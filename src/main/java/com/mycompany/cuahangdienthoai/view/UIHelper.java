@@ -1,7 +1,7 @@
 package com.mycompany.cuahangdienthoai.view;
 
-import com.mycompany.quanlycuahangdienthoai.util.CsvExporter;
-import com.mycompany.quanlycuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.util.CsvExporter;
+import com.mycompany.cuahangdienthoai.util.DBConnection;
 import java.awt.Component;
 import java.io.File;
 import java.io.IOException;

@@ -1,6 +1,6 @@
 package com.mycompany.cuahangdienthoai.view;
 
-import com.mycompany.quanlycuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.util.DBConnection;
 
 /**
  * JFrame Form cấu hình kết nối MySQL / MariaDB trên XAMPP cho máy cục bộ.
