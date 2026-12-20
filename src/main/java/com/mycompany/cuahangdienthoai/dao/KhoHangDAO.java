@@ -1,7 +1,7 @@
 package com.mycompany.cuahangdienthoai.dao;
 
-import com.mycompany.quanlycuahangdienthoai.model.KhoHang;
-import com.mycompany.quanlycuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.model.KhoHang;
+import com.mycompany.cuahangdienthoai.util.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
