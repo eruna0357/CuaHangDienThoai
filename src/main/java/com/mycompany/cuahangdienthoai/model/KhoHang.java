@@ -3,7 +3,7 @@ package com.mycompany.cuahangdienthoai.model;
 import java.util.Objects;
 
 /**
- * Thực thể Kho hàng ánh xạ bảng {@code kho_hang}.
+ * Thực thể Kho hàng ánh xạ bảng {@code kho_hang} .
  */
 public class KhoHang {
     private String maSanPham;
