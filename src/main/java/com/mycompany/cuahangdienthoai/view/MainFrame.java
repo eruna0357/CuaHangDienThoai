@@ -58,6 +58,11 @@ public class MainFrame extends javax.swing.JFrame {
             }
         }
     }
+    private Taikhoan taiKhoan;
+    public MainFrame(Taikhoan taiKhoan) {
+    this();
+    this.taiKhoan = taiKhoan;
+}
 
     private <T extends JFrame> void openChildFrame(Class<T> clazz, Supplier<T> factory) {
         JFrame existing = openFrames.get(clazz);
