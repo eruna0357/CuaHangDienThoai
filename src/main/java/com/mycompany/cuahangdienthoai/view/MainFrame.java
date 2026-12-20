@@ -1,7 +1,7 @@
 package com.mycompany.cuahangdienthoai.view;
 
-import com.mycompany.quanlycuahangdienthoai.util.DBConnection;
-import com.mycompany.quanlycuahangdienthoai.util.DatabaseInitializer;
+import com.mycompany.cuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.util.DatabaseInitializer;
 import java.awt.Color;
 import java.sql.SQLException;
 import java.util.HashMap;
