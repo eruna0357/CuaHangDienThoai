@@ -5,8 +5,6 @@ import com.mycompany.cuahangdienthoai.model.SanPham;
 import com.mycompany.cuahangdienthoai.service.DonNhapService;
 import com.mycompany.cuahangdienthoai.service.SanPhamService;
 import com.mycompany.cuahangdienthoai.util.Validator;
-import com.mycompany.cuahangdienthoai.view.InHoaDonNhapFrame;
-import com.mycompany.cuahangdienthoai.view.UIHelper;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
