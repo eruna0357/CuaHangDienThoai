@@ -1,6 +1,7 @@
 package com.mycompany.cuahangdienthoai.view;
 
 import com.mycompany.cuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.model.Taikhoan;
 import com.mycompany.cuahangdienthoai.util.DatabaseInitializer;
 import java.awt.Color;
 import java.sql.SQLException;
@@ -57,6 +58,11 @@ public class MainFrame extends javax.swing.JFrame {
             }
         }
     }
+    private Taikhoan taiKhoan;
+    public MainFrame(Taikhoan taiKhoan) {
+    this();
+    this.taiKhoan = taiKhoan;
+}
 
     private <T extends JFrame> void openChildFrame(Class<T> clazz, Supplier<T> factory) {
         JFrame existing = openFrames.get(clazz);
