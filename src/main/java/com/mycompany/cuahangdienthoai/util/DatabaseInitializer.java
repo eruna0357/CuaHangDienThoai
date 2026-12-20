@@ -1,5 +1,7 @@
 package com.mycompany.cuahangdienthoai.util;
 
+import com.mycompany.cuahangdienthoai.dao.TaiKhoanDAO;
+import com.mycompany.cuahangdienthoai.model.Taikhoan;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,6 +28,32 @@ public final class DatabaseInitializer {
 
     private DatabaseInitializer() {
     }
+
+public static final String SQL_CREATE_TAI_KHOAN = """
+    CREATE TABLE IF NOT EXISTS `tai_khoan` (
+        `id` INT NOT NULL AUTO_INCREMENT,
+        `ten_dang_nhap` VARCHAR(50) NOT NULL,
+        `mat_khau` VARCHAR(255) NOT NULL,
+        `ho_ten` VARCHAR(100) NOT NULL,
+        `quyen` VARCHAR(20) NOT NULL DEFAULT 'NHANVIEN',
+        `phan_he` VARCHAR(30) NULL,
+
+        CONSTRAINT `pk_tai_khoan`
+            PRIMARY KEY (`id`),
+
+        CONSTRAINT `uq_tai_khoan_username`
+            UNIQUE (`ten_dang_nhap`),
+
+        CONSTRAINT `chk_tai_khoan_quyen`
+            CHECK (`quyen` IN ('ADMIN', 'NHANVIEN')),
+
+        CONSTRAINT `chk_tai_khoan_phan_he`
+            CHECK (`phan_he` IS NULL OR `phan_he` IN ('KHACH_HANG', 'SAN_PHAM', 'KHO_HANG', 'DON_NHAP', 'DON_MUA'))
+
+    ) ENGINE=InnoDB
+      DEFAULT CHARSET=utf8mb4
+      COLLATE=utf8mb4_unicode_ci
+    """;
 
     /**
      * Trả về câu lệnh SQL tạo Database với bộ mã utf8mb4 hỗ trợ tiếng Việt có dấu.
@@ -145,10 +173,61 @@ public final class DatabaseInitializer {
             stmt.executeUpdate(SQL_CREATE_KHACH_HANG);
             stmt.executeUpdate(SQL_CREATE_DON_MUA);
             stmt.executeUpdate(SQL_CREATE_DON_NHAP);
+            stmt.executeUpdate(SQL_CREATE_TAI_KHOAN);
+            ensureTaiKhoanPhanHeColumn(dbCon);
 
             // Bước 3: Chèn dữ liệu mẫu (10 bản ghi/bảng) nếu CSDL chưa có dữ liệu
             if (isTableEmpty(dbCon, "danh_sach_san_pham")) {
                 seedSampleData(dbCon);
+            }
+
+            // Bước 4: Đảm bảo luôn có các tài khoản mẫu phân quyền (Admin + 5 nhân viên bộ phận)
+            seedDefaultAccounts(dbCon);
+        }
+    }
+
+    /**
+     * Bổ sung cột {@code phan_he} nếu bảng {@code tai_khoan} được tạo từ phiên bản cũ chưa có cột này.
+     */
+    private static void ensureTaiKhoanPhanHeColumn(Connection con) throws SQLException {
+        String checkSql = """
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'tai_khoan'
+                  AND COLUMN_NAME = 'phan_he'
+                """;
+        try (PreparedStatement ps = con.prepareStatement(checkSql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next() && rs.getInt(1) == 0) {
+                try (Statement stmt = con.createStatement()) {
+                    stmt.executeUpdate("ALTER TABLE `tai_khoan` ADD COLUMN `phan_he` VARCHAR(30) NULL AFTER `quyen`");
+                    stmt.executeUpdate("""
+                            ALTER TABLE `tai_khoan`
+                            ADD CONSTRAINT `chk_tai_khoan_phan_he`
+                            CHECK (`phan_he` IS NULL OR `phan_he` IN ('KHACH_HANG', 'SAN_PHAM', 'KHO_HANG', 'DON_NHAP', 'DON_MUA'))
+                            """);
+                }
+            }
+        }
+    }
+
+    /**
+     * Khởi tạo các tài khoản mặc định cho Admin và 5 vị trí nhân viên nếu chưa tồn tại.
+     */
+    private static void seedDefaultAccounts(Connection con) throws SQLException {
+        TaiKhoanDAO taiKhoanDAO = new TaiKhoanDAO();
+        String[][] accounts = {
+            {"admin", "admin123", "Quản trị viên hệ thống", Taikhoan.QUYEN_ADMIN, null},
+            {"nv_khachhang", "123456", "Nhân viên Khách hàng", Taikhoan.QUYEN_NHANVIEN, Taikhoan.PHAN_HE_KHACH_HANG},
+            {"nv_sanpham", "123456", "Nhân viên Sản phẩm", Taikhoan.QUYEN_NHANVIEN, Taikhoan.PHAN_HE_SAN_PHAM},
+            {"nv_khohang", "123456", "Nhân viên Kho hàng", Taikhoan.QUYEN_NHANVIEN, Taikhoan.PHAN_HE_KHO_HANG},
+            {"nv_donnhap", "123456", "Nhân viên Quản lý đơn nhập", Taikhoan.QUYEN_NHANVIEN, Taikhoan.PHAN_HE_DON_NHAP},
+            {"nv_donmua", "123456", "Nhân viên Quản lý đơn mua", Taikhoan.QUYEN_NHANVIEN, Taikhoan.PHAN_HE_DON_MUA}
+        };
+        for (String[] acc : accounts) {
+            if (!taiKhoanDAO.kiemTraTenDangNhap(con, acc[0])) {
+                taiKhoanDAO.themTaiKhoan(con, acc[0], acc[1], acc[2], acc[3], acc[4]);
             }
         }
     }
