@@ -76,8 +76,13 @@ public class MainFrame extends javax.swing.JFrame {
         T created = factory.get();
         openFrames.put(clazz, created);
         created.setVisible(true);
+        
     }
-
+    private Taikhoan taiKhoan;
+    public MainFrame(Taikhoan taiKhoan) {
+    this();
+    this.taiKhoan = taiKhoan;
+}
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
