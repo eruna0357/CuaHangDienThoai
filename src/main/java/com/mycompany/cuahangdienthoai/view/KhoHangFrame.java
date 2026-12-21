@@ -27,6 +27,7 @@ public class KhoHangFrame extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         UIHelper.configureTable(tblKhoHang);
+        UIHelper.setNumericColumnComparators(tblKhoHang, 2);
         tblKhoHang.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tblKhoHang.getSelectedRow() >= 0) {
                 int row = tblKhoHang.convertRowIndexToModel(tblKhoHang.getSelectedRow());

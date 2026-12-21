@@ -29,6 +29,8 @@ public class DonNhapFrame extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         UIHelper.configureTable(tblDonNhap);
+        UIHelper.setNumericColumnComparators(tblDonNhap, 2);
+        UIHelper.setMoneyColumnComparators(tblDonNhap, 3);
         txtNgayNhap.setText(LocalDate.now().format(Validator.DATE_FORMATTER));
 
         tblDonNhap.getSelectionModel().addListSelectionListener(e -> {

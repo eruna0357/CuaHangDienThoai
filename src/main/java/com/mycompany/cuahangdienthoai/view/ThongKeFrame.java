@@ -17,6 +17,8 @@ public class ThongKeFrame extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         UIHelper.configureTable(tblThongKe);
+        UIHelper.setNumericColumnComparators(tblThongKe, 2, 3, 5);
+        UIHelper.setMoneyColumnComparators(tblThongKe, 4);
         refreshData();
     }
 

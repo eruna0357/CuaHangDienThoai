@@ -25,6 +25,7 @@ public class SanPhamFrame extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         UIHelper.configureTable(tblSanPham);
+        UIHelper.setMoneyColumnComparators(tblSanPham, 2);
         tblSanPham.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tblSanPham.getSelectedRow() >= 0) {
                 int row = tblSanPham.convertRowIndexToModel(tblSanPham.getSelectedRow());

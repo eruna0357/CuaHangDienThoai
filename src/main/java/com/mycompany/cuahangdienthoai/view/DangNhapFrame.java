@@ -116,7 +116,6 @@ public class DangNhapFrame extends javax.swing.JFrame {
         lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitle.setText("ĐĂNG NHẬP");
 
-        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         lblSubtitle.setForeground(new java.awt.Color(128, 128, 128));
         lblSubtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblSubtitle.setText("HỆ THỐNG QUẢN LÝ CỬA HÀNG ĐIỆN THOẠI");
@@ -138,7 +137,6 @@ public class DangNhapFrame extends javax.swing.JFrame {
         rdoAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         rdoAdmin.setSelected(true);
         rdoAdmin.setText("Admin (Toàn quyền)");
-        rdoAdmin.setOpaque(false);
         rdoAdmin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 rdoAdminActionPerformed(evt);
@@ -148,7 +146,6 @@ public class DangNhapFrame extends javax.swing.JFrame {
         grpVaiTro.add(rdoNhanVien);
         rdoNhanVien.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         rdoNhanVien.setText("Nhân viên");
-        rdoNhanVien.setOpaque(false);
         rdoNhanVien.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 rdoNhanVienActionPerformed(evt);
@@ -162,6 +159,11 @@ public class DangNhapFrame extends javax.swing.JFrame {
         cboPhanHe.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         cboPhanHe.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nhân viên khách hàng", "Nhân viên sản phẩm", "Nhân viên kho hàng", "Nhân viên quản lý đơn nhập", "Nhân viên quản lý đơn mua" }));
         cboPhanHe.setEnabled(false);
+        cboPhanHe.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cboPhanHeActionPerformed(evt);
+            }
+        });
 
         btnLogin.setBackground(new java.awt.Color(41, 98, 255));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -280,6 +282,10 @@ public class DangNhapFrame extends javax.swing.JFrame {
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         xuLyDangNhap();
     }//GEN-LAST:event_btnLoginActionPerformed
+
+    private void cboPhanHeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboPhanHeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cboPhanHeActionPerformed
 
     private void xuLyDangNhap() {
         String tenDangNhap = txtUsername.getText().trim();

@@ -2,16 +2,20 @@ package com.mycompany.cuahangdienthoai.view;
 
 import com.mycompany.cuahangdienthoai.util.CsvExporter;
 import com.mycompany.cuahangdienthoai.util.DBConnection;
+import com.mycompany.cuahangdienthoai.util.Validator;
 import java.awt.Component;
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.Comparator;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.TableRowSorter;
 
 /**
  * Tiện ích dùng chung cho các {@code JFrame Form}.
@@ -26,6 +30,70 @@ public final class UIHelper {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setAutoCreateRowSorter(true);
         table.getTableHeader().setReorderingAllowed(false);
+    }
+
+    /**
+     * Gắn bộ so sánh theo độ lớn số học cho các cột số trong {@link JTable}.
+     */
+    public static void setNumericColumnComparators(JTable table, int... columnIndices) {
+        if (table.getRowSorter() instanceof TableRowSorter<?> sorter) {
+            Comparator<Object> comparator = (o1, o2) -> toBigDecimal(o1).compareTo(toBigDecimal(o2));
+            for (int col : columnIndices) {
+                sorter.setComparator(col, comparator);
+            }
+        }
+    }
+
+    /**
+     * Gắn bộ so sánh theo giá trị tiền tệ cho các cột tiền (định dạng như {@code 10.000.000đ}).
+     */
+    public static void setMoneyColumnComparators(JTable table, int... columnIndices) {
+        if (table.getRowSorter() instanceof TableRowSorter<?> sorter) {
+            Comparator<Object> comparator = (o1, o2) -> toMoney(o1).compareTo(toMoney(o2));
+            for (int col : columnIndices) {
+                sorter.setComparator(col, comparator);
+            }
+        }
+    }
+
+    private static BigDecimal toBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof Integer || value instanceof Long || value instanceof Short || value instanceof Byte) {
+            return BigDecimal.valueOf(((Number) value).longValue());
+        }
+        if (value instanceof Number n) {
+            return BigDecimal.valueOf(n.doubleValue());
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return new BigDecimal(text);
+    }
+
+    private static BigDecimal toMoney(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof Integer || value instanceof Long || value instanceof Short || value instanceof Byte) {
+            return BigDecimal.valueOf(((Number) value).longValue());
+        }
+        if (value instanceof Number n) {
+            return BigDecimal.valueOf(n.doubleValue());
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return Validator.requireNonNegativeMoney(text, "Giá trị");
     }
 
     public static void showInfo(Component parent, String message) {

@@ -34,6 +34,8 @@ public class DonMuaFrame extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         UIHelper.configureTable(tblDonMua);
+        UIHelper.setNumericColumnComparators(tblDonMua, 3);
+        UIHelper.setMoneyColumnComparators(tblDonMua, 4);
         txtNgayMua.setText(LocalDate.now().format(Validator.DATE_FORMATTER));
 
         tblDonMua.getSelectionModel().addListSelectionListener(e -> {
