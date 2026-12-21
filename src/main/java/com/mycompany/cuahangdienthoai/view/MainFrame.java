@@ -1,7 +1,7 @@
 package com.mycompany.cuahangdienthoai.view;
 
-import com.mycompany.cuahangdienthoai.util.DBConnection;
 import com.mycompany.cuahangdienthoai.model.Taikhoan;
+import com.mycompany.cuahangdienthoai.util.DBConnection;
 import com.mycompany.cuahangdienthoai.util.DatabaseInitializer;
 import java.awt.Color;
 import java.sql.SQLException;
@@ -13,16 +13,87 @@ import javax.swing.JFrame;
 /**
  * Cửa sổ chính (JFrame Form) điều hướng tới các JFrame Form phân hệ nghiệp vụ.
  */
-
 public class MainFrame extends javax.swing.JFrame {
-    
 
     private final Map<Class<? extends JFrame>, JFrame> openFrames = new HashMap<>();
+    private final Taikhoan currentUser;
 
     public MainFrame() {
+        this(null);
+    }
+
+    public MainFrame(Taikhoan currentUser) {
+        this.currentUser = currentUser;
         initComponents();
         setLocationRelativeTo(null);
+        applyPermissions();
         initializeDatabaseConnection();
+    }
+
+    private boolean isAdmin() {
+        return currentUser != null && currentUser.isAdmin();
+    }
+
+    private boolean coQuyenTruyCap(String phanHe) {
+        return currentUser != null && currentUser.coQuyenPhanHe(phanHe);
+    }
+
+    private void applyPermissions() {
+        boolean admin = isAdmin();
+        boolean qKhachHang = coQuyenTruyCap(Taikhoan.PHAN_HE_KHACH_HANG);
+        boolean qSanPham = coQuyenTruyCap(Taikhoan.PHAN_HE_SAN_PHAM);
+        boolean qKhoHang = coQuyenTruyCap(Taikhoan.PHAN_HE_KHO_HANG);
+        boolean qDonMua = coQuyenTruyCap(Taikhoan.PHAN_HE_DON_MUA);
+        boolean qDonNhap = coQuyenTruyCap(Taikhoan.PHAN_HE_DON_NHAP);
+
+        btnKhachHang.setEnabled(qKhachHang);
+        mniKhachHang.setEnabled(qKhachHang);
+
+        btnSanPham.setEnabled(qSanPham);
+        mniSanPham.setEnabled(qSanPham);
+
+        btnKhoHang.setEnabled(qKhoHang);
+        mniKhoHang.setEnabled(qKhoHang);
+
+        btnDonMua.setEnabled(qDonMua);
+        mniDonMua.setEnabled(qDonMua);
+
+        btnDonNhap.setEnabled(qDonNhap);
+        mniDonNhap.setEnabled(qDonNhap);
+
+        btnThongKe.setEnabled(admin);
+        mniThongKe.setEnabled(admin);
+
+        btnKhoiTaoCsdl.setEnabled(admin);
+        mniKhoiTao.setEnabled(admin);
+
+        btnCauHinh.setEnabled(admin);
+        mniCauHinh.setEnabled(admin);
+
+        if (currentUser == null) {
+            lblSubtitle.setText("Chưa có phiên đăng nhập hợp lệ — vui lòng đăng xuất và đăng nhập lại");
+        } else {
+            lblSubtitle.setText("Xin chào: " + currentUser.getHoTen() + " — " + currentUser.getMoTaVaiTro());
+        }
+    }
+
+    private boolean kiemTraVaCanhBaoQuyen(String phanHe, String tenChucNang) {
+        if (!coQuyenTruyCap(phanHe)) {
+            UIHelper.showWarning(this, "Bạn không có quyền truy cập chức năng: " + tenChucNang + ".");
+            return false;
+        }
+        return true;
+    }
+
+    private void dangXuat() {
+        for (JFrame frame : openFrames.values()) {
+            if (frame != null && frame.isDisplayable()) {
+                frame.dispose();
+            }
+        }
+        openFrames.clear();
+        new DangNhapFrame().setVisible(true);
+        dispose();
     }
 
     public final void initializeDatabaseConnection() {
@@ -60,12 +131,6 @@ public class MainFrame extends javax.swing.JFrame {
             }
         }
     }
-    private Taikhoan taiKhoan;
-    public MainFrame(Taikhoan taiKhoan) {
-    this();
-    this.taiKhoan = taiKhoan;
-   
-}
 
     private <T extends JFrame> void openChildFrame(Class<T> clazz, Supplier<T> factory) {
         JFrame existing = openFrames.get(clazz);
@@ -79,9 +144,7 @@ public class MainFrame extends javax.swing.JFrame {
         T created = factory.get();
         openFrames.put(clazz, created);
         created.setVisible(true);
-        
     }
-
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -98,12 +161,14 @@ public class MainFrame extends javax.swing.JFrame {
         btnThongKe = new javax.swing.JButton();
         btnCauHinh = new javax.swing.JButton();
         btnKhoiTaoCsdl = new javax.swing.JButton();
+        btnDangXuat = new javax.swing.JButton();
         lblStatus = new javax.swing.JLabel();
         menuBar = new javax.swing.JMenuBar();
         mnuHeThong = new javax.swing.JMenu();
         mniKhoiTao = new javax.swing.JMenuItem();
         mniCauHinh = new javax.swing.JMenuItem();
         jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mniDangXuat = new javax.swing.JMenuItem();
         mniThoat = new javax.swing.JMenuItem();
         mnuPhanHe = new javax.swing.JMenu();
         mniKhachHang = new javax.swing.JMenuItem();
@@ -225,6 +290,14 @@ public class MainFrame extends javax.swing.JFrame {
             }
         });
 
+        btnDangXuat.setText("Đăng xuất");
+        btnDangXuat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDangXuatActionPerformed(evt);
+            }
+        });
+
+        lblStatus.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         lblStatus.setText("Đang kiểm tra kết nối XAMPP...");
 
         mnuHeThong.setText("Hệ thống");
@@ -245,6 +318,14 @@ public class MainFrame extends javax.swing.JFrame {
         });
         mnuHeThong.add(mniCauHinh);
         mnuHeThong.add(jSeparator1);
+
+        mniDangXuat.setText("Đăng xuất");
+        mniDangXuat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniDangXuatActionPerformed(evt);
+            }
+        });
+        mnuHeThong.add(mniDangXuat);
 
         mniThoat.setText("Thoát");
         mniThoat.addActionListener(new java.awt.event.ActionListener() {
@@ -324,7 +405,8 @@ public class MainFrame extends javax.swing.JFrame {
                         .addComponent(btnKhoiTaoCsdl)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnCauHinh)
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnDangXuat))
                     .addComponent(lblStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(20, 20, 20))
         );
@@ -340,7 +422,8 @@ public class MainFrame extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnKhoiTaoCsdl)
-                    .addComponent(btnCauHinh))
+                    .addComponent(btnCauHinh)
+                    .addComponent(btnDangXuat))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
                 .addComponent(lblStatus)
                 .addContainerGap())
@@ -351,44 +434,76 @@ public class MainFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnKhachHangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKhachHangActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_KHACH_HANG, "Khách hàng")) {
+            return;
+        }
         openChildFrame(KhachHangFrame.class, () -> new KhachHangFrame(this::refreshAllOpenFrames));
     }//GEN-LAST:event_btnKhachHangActionPerformed
 
     private void btnSanPhamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSanPhamActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_SAN_PHAM, "Sản phẩm")) {
+            return;
+        }
         openChildFrame(SanPhamFrame.class, () -> new SanPhamFrame(this::refreshAllOpenFrames));
     }//GEN-LAST:event_btnSanPhamActionPerformed
 
     private void btnKhoHangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKhoHangActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_KHO_HANG, "Kho hàng")) {
+            return;
+        }
         openChildFrame(KhoHangFrame.class, () -> new KhoHangFrame(this::refreshAllOpenFrames));
     }//GEN-LAST:event_btnKhoHangActionPerformed
 
     private void btnDonMuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDonMuaActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_DON_MUA, "Đơn mua hàng")) {
+            return;
+        }
         openChildFrame(DonMuaFrame.class, () -> new DonMuaFrame(this::refreshAllOpenFrames));
     }//GEN-LAST:event_btnDonMuaActionPerformed
 
     private void btnDonNhapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDonNhapActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_DON_NHAP, "Đơn nhập hàng")) {
+            return;
+        }
         openChildFrame(DonNhapFrame.class, () -> new DonNhapFrame(this::refreshAllOpenFrames));
     }//GEN-LAST:event_btnDonNhapActionPerformed
 
     private void btnThongKeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThongKeActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_THONG_KE, "Thống kê")) {
+            return;
+        }
         openChildFrame(ThongKeFrame.class, ThongKeFrame::new);
     }//GEN-LAST:event_btnThongKeActionPerformed
 
     private void btnCauHinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCauHinhActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_HE_THONG, "Cấu hình kết nối XAMPP")) {
+            return;
+        }
         openChildFrame(CauHinhXamppFrame.class, () -> new CauHinhXamppFrame(this::initializeDatabaseConnection));
     }//GEN-LAST:event_btnCauHinhActionPerformed
 
     private void btnKhoiTaoCsdlActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKhoiTaoCsdlActionPerformed
+        if (!kiemTraVaCanhBaoQuyen(Taikhoan.PHAN_HE_HE_THONG, "Kiểm tra & Khởi tạo CSDL")) {
+            return;
+        }
         initializeDatabaseConnection();
     }//GEN-LAST:event_btnKhoiTaoCsdlActionPerformed
 
+    private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
+        dangXuat();
+    }//GEN-LAST:event_btnDangXuatActionPerformed
+
     private void mniKhoiTaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniKhoiTaoActionPerformed
-        initializeDatabaseConnection();
+        btnKhoiTaoCsdlActionPerformed(evt);
     }//GEN-LAST:event_mniKhoiTaoActionPerformed
 
     private void mniCauHinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCauHinhActionPerformed
         btnCauHinhActionPerformed(evt);
     }//GEN-LAST:event_mniCauHinhActionPerformed
+
+    private void mniDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniDangXuatActionPerformed
+        dangXuat();
+    }//GEN-LAST:event_mniDangXuatActionPerformed
 
     private void mniThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniThoatActionPerformed
         System.exit(0);
@@ -418,12 +533,15 @@ public class MainFrame extends javax.swing.JFrame {
         btnThongKeActionPerformed(evt);
     }//GEN-LAST:event_mniThongKeActionPerformed
 
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
-    }
+public static void main(String args[]) {
+    java.awt.EventQueue.invokeLater(() -> {
+        new DangNhapFrame().setVisible(true);
+    });
+}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCauHinh;
+    private javax.swing.JButton btnDangXuat;
     private javax.swing.JButton btnDonMua;
     private javax.swing.JButton btnDonNhap;
     private javax.swing.JButton btnKhachHang;
@@ -437,6 +555,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JMenuBar menuBar;
     private javax.swing.JMenuItem mniCauHinh;
+    private javax.swing.JMenuItem mniDangXuat;
     private javax.swing.JMenuItem mniDonMua;
     private javax.swing.JMenuItem mniDonNhap;
     private javax.swing.JMenuItem mniKhachHang;
