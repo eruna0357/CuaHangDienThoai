@@ -1,6 +1,10 @@
 package com.mycompany.cuahangdienthoai.view;
 
 import com.mycompany.cuahangdienthoai.util.DBConnection;
+ Đơn-nhập
+=======
+import com.mycompany.cuahangdienthoai.model.Taikhoan;
+ main
 import com.mycompany.cuahangdienthoai.util.DatabaseInitializer;
 import java.awt.Color;
 import java.sql.SQLException;
@@ -12,7 +16,9 @@ import javax.swing.JFrame;
 /**
  * Cửa sổ chính (JFrame Form) điều hướng tới các JFrame Form phân hệ nghiệp vụ.
  */
+
 public class MainFrame extends javax.swing.JFrame {
+    
 
     private final Map<Class<? extends JFrame>, JFrame> openFrames = new HashMap<>();
 
@@ -57,6 +63,12 @@ public class MainFrame extends javax.swing.JFrame {
             }
         }
     }
+    private Taikhoan taiKhoan;
+    public MainFrame(Taikhoan taiKhoan) {
+    this();
+    this.taiKhoan = taiKhoan;
+   
+}
 
     private <T extends JFrame> void openChildFrame(Class<T> clazz, Supplier<T> factory) {
         JFrame existing = openFrames.get(clazz);
@@ -70,7 +82,9 @@ public class MainFrame extends javax.swing.JFrame {
         T created = factory.get();
         openFrames.put(clazz, created);
         created.setVisible(true);
+        
     }
+
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
