@@ -1,10 +1,7 @@
 package com.mycompany.cuahangdienthoai.view;
 
 import com.mycompany.cuahangdienthoai.util.DBConnection;
- Đơn-nhập
-=======
 import com.mycompany.cuahangdienthoai.model.Taikhoan;
- main
 import com.mycompany.cuahangdienthoai.util.DatabaseInitializer;
 import java.awt.Color;
 import java.sql.SQLException;

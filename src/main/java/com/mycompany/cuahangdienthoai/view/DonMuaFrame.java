@@ -500,7 +500,7 @@ public class DonMuaFrame extends javax.swing.JFrame {
     String maDon = String.valueOf(model.getValueAt(row, 0));
 
     // Mở giao diện hóa đơn
-    Hoadon1 hoaDon = new Hoadon1(maDon);
+    Hoadon hoaDon = new Hoadon(maDon);
     hoaDon.setVisible(true);
 
 // TODO add your handling code here:
